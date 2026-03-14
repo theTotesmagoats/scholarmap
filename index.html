@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarMap by Trackademia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c5f8d;
+            --secondary: #4a9fa3;
+            --accent: #e8b4b8;
+            --success: #6bbf70;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --teaching: #4a90d9;
+            --service: #6c757d;
+            --scholarship: #6610f2;
+            --clinical: #fd7e14;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Setup Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Percentage Sliders */
+        .percentages-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .percentage-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .percentage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .percentage-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a4572;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .domain-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .domain-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .domain-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .domain-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+        }
+
+        .domain-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 30px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 25px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-header {
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .day-cell {
+            background: #f8f9fa;
+            border-radius: 8px;
+            min-height: 120px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .day-cell:hover {
+            background: #e9ecef;
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .time-block {
+            padding: 6px 10px;
+            border-radius: 5px;
+            color: white;
+            font-size: 12px;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 25px;
+        }
+
+        .recommendations {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+        .alert-box {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid var(--danger);
+        }
+
+        .motivational-quote {
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Hidden sections */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Encouragement Messages */
+        .encouragement {
+            text-align: center;
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .days-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Setup Modal -->
+        <div id="setupModal" class="modal active">
+            <div class="modal-content">
+                <h2>Welcome to ScholarMap! 🎓</h2>
+                <p style="margin-bottom: 25px; color: #6c757d;">Let's set up your faculty effort allocation. This tool will help you stay on track across all domains.</p>
+                
+                <form id="setupForm">
+                    <div class="form-group">
+                        <label for="facultyName">Your Name</label>
+                        <input type="text" id="facultyName" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weeklyHours">Weekly Work Hours</label>
+                        <input type="number" id="weeklyHours" min="20" max="80" value="40" required>
+                        <small style="color: #6c757d;">Typical faculty work week (35-50 hours)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="planningPeriod">Planning Period</label>
+                        <select id="planningPeriod">
+                            <option value="weekly">Weekly</option>
+                            <option value="biweekly">Bi-Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Your Effort Allocation (must total 100%)</label>
+                        <p style="color: #6c757d; margin-bottom: 15px;">Adjust percentages for each domain:</p>
+                        
+                        <div class="percentages-container">
+                            <div class="percentage-item" data-domain="teaching">
+                                <div class="percentage-header">
+                                    <span style="color: var(--teaching); font-weight: bold;">📚 Teaching</span>
+                                    <span id="teachPercent" class="percentage-value">25%</span>
+                                </div>
+                                <input type="range" id="teachRange" min="0" max="100" value="25" data-domain="teaching">
+                            </div>
+
+                            <div class="percentage-item" data-domain="service">
+                                <div class="percentage-header">
+                                    <span style="color: var(--service); font-weight: bold;">🤝 Service</span>
+                                    <span id="servPercent" class="percentage-value">15%</span>
+                                </div>
+                                <input type="range" id="servRange" min="0" max="100" value="15" data-domain="service">
+                            </div>
+
+                            <div class="percentage-item" data-domain="scholarship">
+                                <div class="percentage-header">
+                                    <span style="color: var(--scholarship); font-weight: bold;">🔬 Scholarship</span>
+                                    <span id="scholPercent" class="percentage-value">30%</span>
+                                </div>
+                                <input type="range" id="scholRange" min="0" max="100" value="30" data-domain="scholarship">
+                            </div>
+
+                            <div class="percentage-item" data-domain="clinical">
+                                <div class="percentage-header">
+                                    <span style="color: var(--clinical); font-weight: bold;">🏥 Clinical Practice</span>
+                                    <span id="clinPercent" class="percentage-value">30%</span>
+                                </div>
+                                <input type="range" id="clinRange" min="0" max="100" value="30" data-domain="clinical">
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 20px; font-weight: bold;">Total: <span id="totalPercent">100%</span></p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Start Tracking</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <header id="mainHeader">
+            <div class="logo">ScholarMap <span>by Trackademia</span></div>
+            <div class="user-info">
+                <span id="userNameDisplay"></span>
+                <button onclick="resetData()" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;">Reset</button>
+            </div>
+        </header>
+
+        <div id="dashboard">
+            <!-- Motivational Quote -->
+            <div class="motivational-quote">
+                "<span id="quoteText">The only way to do great work is to love what you do. But remember - excellence requires balance across all your commitments!</span>"
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: white;">Your Faculty Dashboard</h2>
+                <select id="periodSelector" class="btn btn-primary" style="padding: 10px 20px;">
+                    <option value="weekly">Weekly Plan</option>
+                    <option value="biweekly">Bi-Weekly Plan</option>
+                    <option value="monthly">Monthly Plan</option>
+                </select>
+            </div>
+
+            <!-- Progress Alerts -->
+            <div id="alertsContainer"></div>
+
+            <!-- Domain Cards Grid -->
+            <div class="dashboard-grid" id="domainCards">
+                <!-- Cards will be generated by JavaScript -->
+            </div>
+
+            <!-- Calendar Section -->
+            <div class="calendar-section hidden" id="calendarSection">
+                <div class="calendar-header">
+                    <h3>📅 Schedule Your Time</h3>
+                    <button onclick="addTimeBlock()" class="btn btn-success">+ Add Block</button>
+                </div>
+                <div class="days-grid" id="daysGrid"></div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section hidden" id="summarySection">
+                <h3>📊 Progress Summary & Recommendations</h3>
+                
+                <div id="recommendationsContainer" style="margin-top: 20px;"></div>
+                
+                <button onclick="printSummary()" class="btn btn-primary" style="margin-top: 20px;">🖨️ Print/Export Summary</button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button class="nav-tab" onclick="switchTab('calendar')">Calendar View</button>
+                <button class="nav-tab" onclick="switchTab('summary')">Summary & Insights</button>
+            </div>
+
+            <!-- Time Logging Section -->
+            <div id="loggingSection" style="background: white; border-radius: 16px; padding: 30px; margin-top: 25px;">
+                <h3>⏰ Log Your Hours</h3>
+                <p style="color: #6c757d; margin-bottom: 20px;">Record time spent on each domain to track your progress.</p>
+                
+                <form id="logForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="domainSelect">Domain</label>
+                        <select id="domainSelect" required>
+                            <option value="teaching">Teaching</option>
+                            <option value="service">Service</option>
+                            <option value="scholarship">Scholarship</option>
+                            <option value="clinical">Clinical Practice</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hoursLogged">Hours Logged</label>
+                        <input type="number" id="hoursLogged" min="0.25" step="0.25" placeholder="e.g., 1.5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="logDate">Date</label>
+                        <input type="date" id="logDate" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes (optional)</label>
+                        <input type="text" id="notes" placeholder="What did you work on?">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Log Hours</button>
+                </form>
+
+                <!-- Recent Logs Display -->
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">Recent Time Entries:</h4>
+                <div id="recentLogs"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let facultyData = {
+            name: '',
+            weeklyHours: 40,
+            planningPeriod: 'weekly',
+            allocations: {
+                teaching: 25,
+                service: 15,
+                scholarship: 30,
+                clinical: 30
+            },
+            timeLogs: [],
+            scheduledBlocks: []
+        };
+
+        // Motivational Quotes
+        const quotes = [
+            "The only way to do great work is to love what you do. But remember - excellence requires balance across all your commitments!",
+            "Success in academia isn't about excelling in one area—it's about consistent progress in ALL domains.",
+            "Small, steady steps in each domain compound into extraordinary achievements over time.",
+            "Remember: Tenure committees look at the complete portfolio, not just your favorite subject!",
+            "You're building a legacy—one hour of balanced effort at a time.",
+            "The best faculty members aren't those who excel in one area—they're the ones who maintain excellence everywhere."
+        ];
+
+        // Initialize
+        function init() {
+            const savedData = localStorage.getItem('scholarmap_data');
+            
+            if (savedData) {
+                facultyData = JSON.parse(savedData);
+                document.getElementById('setupModal').classList.remove('active');
+                initializeDashboard();
+            } else {
+                // Set today's date as default
+                document.getElementById('logDate').valueAsDate = new Date();
+            }
+
+            setupPercentageSliders();
+        }
+
+        // Setup Percentage Sliders
+        function setupPercentageSliders() {
+            const sliders = ['teachRange', 'servRange', 'scholRange', 'clinRange'];
+            
+            sliders.forEach(id => {
+                document.getElementById(id).addEventListener('input', updatePercentages);
+            });
+
+            // Update totals on load
+            updatePercentages();
+        }
+
+        function updatePercentages() {
+            const values = [
+                parseInt(document.getElementById('teachRange').value),
+                parseInt(document.getElementById('servRange').value),
+                parseInt(document.getElementById('scholRange').value),
+                parseInt(document.getElementById('clinRange').value)
+            ];
+
+            const labels = ['teachPercent', 'servPercent', 'scholPercent', 'clinPercent'];
+            
+            values.forEach((val, i) => {
+                document.getElementById(labels[i]).textContent = val + '%';
+            });
+
+            const total = values.reduce((a, b) => a + b, 0);
+            document.getElementById('totalPercent').textContent = total + '%';
+
+            if (total !== 100 && total > 0) {
+                document.getElementById('totalPercent').style.color = 'var(--danger)';
+            } else {
+                document.getElementById('totalPercent').style.color = 'var(--success)';
+            }
+        }
+
+        // Setup Form Submission
+        document.getElementById('setupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            facultyData.name = document.getElementById('facultyName').value;
+            facultyData.weeklyHours = parseInt(document.getElementById('weeklyHours').value);
+            facultyData.planningPeriod = document.getElementById('planningPeriod').value;
+            facultyData.allocations.teaching = parseInt(document.getElementById('teachRange').value);
+            facultyData.allocations.service = parseInt(document.getElementById('servRange').value);
+            facultyData.allocations.scholarship = parseInt(document.getElementById('scholRange').value);
+            facultyData.allocations.clinical = parseInt(document.getElementById('clinRange').value);
+
+            // Save to localStorage
+            localStorage.setItem('scholarmap_data', JSON.stringify(facultyData));
+
+            document.getElementById('setupModal').classList.remove('active');
+            initializeDashboard();
+        });
+
+        // Initialize Dashboard
+        function initializeDashboard() {
+            document.getElementById('userNameDisplay').textContent = facultyData.name;
+            
+            // Set period selector
+            document.getElementById('periodSelector').value = facultyData.planningPeriod;
+            
+            // Generate domain cards
+            generateDomainCards();
+            
+            // Update calendar if showing
+            renderCalendar();
+            
+            // Show motivational quote
+            showRandomQuote();
+        }
+
+        function showRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            document.getElementById('quoteText').textContent = quotes[randomIndex];
+        }
+
+        // Generate Domain Cards
+        function generateDomainCards() {
+            const container = document.getElementById('domainCards');
+            const icons = {
+                teaching: '📚',
+                service: '🤝',
+                scholarship: '🔬',
+                clinical: '🏥'
+            };
+            
+            const colors = {
+                teaching: '#4a90d9',
+                service: '#6c757d',
+                scholarship: '#6610f2',
+                clinical: '#fd7e14'
+            };
+
+            let html = '';
+            
+            Object.keys(facultyData.allocations).forEach(domain => {
+                const percent = facultyData.allocations[domain];
+                const weeklyHours = (percent / 100) * facultyData.weeklyHours;
+                
+                // Calculate logged hours for current period
+                const multipliers = { weekly: 1, biweekly: 2, monthly: 4 };
+                const multiplier = multipliers[facultyData.planningPeriod];
+                const targetHours = weeklyHours * multiplier;
+                
+                // Sum logged hours for this domain in current week
+                const now = new Date();
+                const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+                let loggedHours = facultyData.timeLogs
+                    .filter(log => {
+                        const logDate = new Date(log.date);
+                        return domain === log.domain && logDate >= startOfWeek;
+                    })
+                    .reduce((sum, log) => sum + parseFloat(log.hours), 0);
+
+                // Calculate percentage complete
+                let percentComplete = targetHours > 0 ? (loggedHours / targetHours * 100).toFixed(1) : 0;
+                
+                const statusClass = percentComplete < 50 ? 'danger' : percentComplete < 80 ? 'warning' : 'success';
+
+                html += `
+                    <div class="domain-card">
+                        <div class="domain-header">
+                            <div class="domain-icon" style="background: ${colors[domain]}">
+                                ${icons[domain]}
+                            </div>
+                            <span class="domain-title">${formatDomainName(domain)}</span>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar" 
+                                 style="width: ${Math.min(percentComplete, 100)}%; background: ${colors[domain]}">
+                                ${percentComplete.toFixed(1)}%
+                            </div>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${targetHours.toFixed(1)}</div>
+                                <div class="stat-label">Target Hours</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${loggedHours.toFixed(1)}</div>
+                                <div class="stat-label">Logged This Week</div>
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 15px; font-size: 13px; color: ${getProgressColor(percentComplete)}">
+                            ${percentComplete < 100 ? 
+                                `<strong>${(targetHours - loggedHours).toFixed(1)}</strong> hours remaining to reach your goal` : 
+                                '✅ Goal achieved!'}
+                        </p>
+
+                        <button onclick="quickLog('${domain}')" class="btn btn-success" style="margin-top: 15px; width: 100%;">
+                            Quick Log Time
+                        </button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function formatDomainName(domain) {
+            const names = {
+                teaching: 'Teaching',
+                service: 'Service & Committees',
+                scholarship: 'Scholarship & Research',
+                clinical: 'Clinical Practice'
+            };
+            return names[domain];
+        }
+
+        function getProgressColor(percent) {
+            if (percent < 50) return '#dc3545';
+            if (percent < 80) return '#ffc107';
+            return '#6bbf70';
+        }
+
+        // Quick Log Function
+        function quickLog(domain) {
+            document.getElementById('domainSelect').value = domain;
+            document.getElementById('hoursLogged').focus();
+            
+            // Scroll to logging section
+            document.getElementById('loggingSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Time Logging Form Submission
+        document.getElementById('logForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const domain = document.getElementById('domainSelect').value;
+            const hours = parseFloat(document.getElementById('hoursLogged').value);
+            const date = document.getElementById('logDate').value;
+            const notes = document.getElementById('notes').value || '';
+
+            facultyData.timeLogs.push({
+                domain,
+                hours,
+                date,
+                notes,
+                timestamp: new Date().toISOString()
+            });
+
+            localStorage.setItem('scholarmap_data', JSON.stringify(facultyData));
+
+            // Reset form
+            document.getElementById('hoursLogged').value = '';
+            document.getElementById('notes').value = '';
+
+            // Refresh dashboard
+            generateDomainCards();
+            renderRecentLogs();
+            updateRecommendations();
+
+            showEncouragementMessage(domain, hours);
+        });
+
+        function showEncouragementMessage(domain, hours) {
+            const messages = {
+                teaching: `Great job! You logged ${hours}h on Teaching. Keep those lessons flowing! 📚`,
+                service: `Excellent! ${hours}h of Service time recorded. Your colleagues appreciate this! 🤝`,
+                scholarship: `Fantastic work! ${hours}h dedicated to Scholarship - your research is advancing! 🔬`,
+                clinical: `Perfect! ${hours}h on Clinical Practice - patient care continues! 🏥`
+            };
+
+            const div = document.createElement('div');
+            div.className = 'encouragement';
+            div.textContent = messages[domain];
+            
+            // Clear previous and add new
+            const container = document.getElementById('alertsContainer');
+            container.innerHTML = '';
+            container.appendChild(div);
+
+            setTimeout(() => div.remove(), 5000);
+        }
+
+        // Render Recent Logs
+        function renderRecentLogs() {
+            const container = document.getElementById('recentLogs');
+            const recentLogs = facultyData.timeLogs.slice(-10).reverse();
+
+            if (recentLogs.length === 0) {
+                container.innerHTML = '<p style="color: #6c757d;">No time entries yet. Start logging!</p>';
+                return;
+            }
+
+            let html = '';
+            recentLogs.forEach(log => {
+                html += `
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between;">
+                        <div>
+                            <strong>${formatDomainName(log.domain)}</strong><br>
+                            ${log.hours} hours on ${new Date(log.date).toLocaleDateString()}
+                            ${log.notes ? `<br><small style="color: #6c757d">"${log.notes}"</small>` : ''}
+                        </div>
+                        <button onclick="deleteLog('${log.timestamp}')" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">✕</button>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function deleteLog(timestamp) {
+            facultyData.timeLogs = facultyData.timeLogs.filter(log => log.timestamp !== timestamp);
+            localStorage.setItem('scholarmap_data', JSON.stringify(facultyData));
+            generateDomainCards();
+            renderRecentLogs();
+            updateRecommendations();
+        }
+
+        // Calendar Rendering
+        function renderCalendar() {
+            const container = document.getElementById('daysGrid');
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            
+            let html = '';
+            
+            // Day headers
+            days.forEach(day => {
+                html += `<div class="day-header">${day}</div>`;
+            });
+
+            // Get current week's dates
+            const now = new Date();
+            const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+            
+            for (let i = 0; i < 7; i++) {
+                const currentDate = new Date(startOfWeek);
+                currentDate.setDate(currentDate.getDate() + i);
+                
+                const dateStr = currentDate.toISOString().split('T')[0];
+                const dayNum = currentDate.getDate();
+                
+                // Get scheduled blocks for this day
+                const dayBlocks = facultyData.scheduledBlocks.filter(block => block.date === dateStr);
+                
+                html += `
+                    <div class="day-cell" onclick="openBlockDialog('${dateStr}')">
+                        <div class="day-number">${dayNum}</div>
+                        ${dayBlocks.map(block => 
+                            `<div class="time-block" style="background: ${getDomainColor(block.domain)};" data-domain="${block.domain}">
+                                ${block.hours}h - ${formatDomainName(block.domain).substring(0, 12)}
+                             </div>`
+                        ).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function getDomainColor(domain) {
+            const colors = {
+                teaching: '#4a90d9',
+                service: '#6c757d',
+                scholarship: '#6610f2',
+                clinical: '#fd7e14'
+            };
+            return colors[domain];
+        }
+
+        function openBlockDialog(date) {
+            const hours = prompt('Enter hours to schedule:', '1');
+            if (hours && !isNaN(hours)) {
+                const domain = prompt('Domain (teaching/service/scholarship/clinical):', 'scholarship').toLowerCase();
+                
+                if (['teaching', 'service', 'scholarship', 'clinical'].includes(domain)) {
+                    facultyData.scheduledBlocks.push({
+                        date,
+                        hours: parseFloat(hours),
+                        domain
+                    });
+                    
+                    localStorage.setItem('scholarmap_data', JSON.stringify(facultyData));
+                    renderCalendar();
+                }
+            }
+        }
+
+        function addTimeBlock() {
+            renderCalendar(); // Ensure calendar is visible
+            const container = document.getElementById('daysGrid');
+            if (container) {
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            const tabs = ['dashboard', 'calendarSection', 'summarySection'];
+            
+            tabs.forEach(t => document.getElementById(t).classList.add('hidden'));
+            
+            if (tabName === 'dashboard') {
+                generateDomainCards();
+            } else if (tabName === 'calendar') {
+                document.getElementById('calendarSection').classList.remove('hidden');
+                renderCalendar();
+            } else if (tabName === 'summary') {
+                document.getElementById('summarySection').classList.remove('hidden');
+                updateRecommendations();
+            }
+
+            // Update active tab styling
+            const buttons = document.querySelectorAll('.nav-tabs .nav-tab');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            if (tabName === 'dashboard') buttons[0].classList.add('active');
+            else if (tabName === 'calendar') {
+                buttons[1].classList.add('active');
+            } else {
+                buttons[2].classList.add('active');
+            }
+        }
+
+        // Update Recommendations & Alerts
+        function updateRecommendations() {
+            const multipliers = { weekly: 1, biweekly: 2, monthly: 4 };
+            const multiplier = multipliers[facultyData.planningPeriod];
+            
+            let alertsHTML = '';
+            let recommendationsHTML = '<h4>🎯 Recommendations for Improvement:</h4>';
+
+            Object.keys(facultyData.allocations).forEach(domain => {
+                const percent = facultyData.allocations[domain];
+                const weeklyHours = (percent / 100) * facultyData.weeklyHours;
+                const targetHours = weeklyHours * multiplier;
+                
+                // Sum logged hours for current week
+                const now = new Date();
+                const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+                let loggedHours = facultyData.timeLogs
+                    .filter(log => {
+                        const logDate = new Date(log.date);
+                        return domain === log.domain && logDate >= startOfWeek;
+                    })
+                    .reduce((sum, log) => sum + parseFloat(log.hours), 0);
+
+                const percentComplete = targetHours > 0 ? (loggedHours / targetHours * 100).toFixed(1) : 0;
+
+                if (percentComplete < 50 && loggedHours > 0) {
+                    alertsHTML += `
+                        <div class="alert-box alert-warning">
+                            ⚠️ <strong>${formatDomainName(domain)}:</strong> You're ${((targetHours - loggedHours).toFixed(1))} hours behind your weekly goal. Consider adding dedicated time slots!
+                        </div>
+                    `;
+
+                    recommendationsHTML += `
+                        <li style="margin: 8px 0;"><strong>${formatDomainName(domain)} (${percent}%):</strong> 
+                            Current progress: ${percentComplete}%. Try scheduling ${(targetHours - loggedHours).toFixed(1)} hours this week. Consider breaking it into smaller blocks (e.g., 30 min sessions).</li>
+                    `;
+                } else if (percentComplete < 80 && percent >= 20) {
+                    recommendationsHTML += `
+                        <li style="margin: 8px 0;"><strong>${formatDomainName(domain)} (${percent}%):</strong> 
+                            Good start at ${percentComplete}%. Add ${(targetHours - loggedHours).toFixed(1)} hours this week to stay on track.</li>
+                    `;
+                } else if (percentComplete >= 80) {
+                    recommendationsHTML += `
+                        <li style="margin: 8px 0;"><strong>${formatDomainName(domain)} (${percent}%):</strong> 
+                            🌟 On track at ${percentComplete}%. Maintain this momentum!</li>
+                    `;
+                }
+            });
+
+            // Add general recommendation if scholarship is low (common issue)
+            const scholPercent = facultyData.allocations.scholarship;
+            const now = new Date();
+            const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()));
+            let scholLogged = facultyData.timeLogs
+                .filter(log => log.domain === 'scholarship' && new Date(log.date) >= startOfWeek)
+                .reduce((sum, log) => sum + parseFloat(log.hours), 0);
+
+            if (scholPercent >= 25 && scholLogged < (scholPercent / 100 * facultyData.weeklyHours)) {
+                recommendationsHTML += `
+                    <li style="margin: 8px 0; color: var(--danger);"><strong>🔬 Scholarship Priority:</strong> 
+                        Junior faculty often neglect scholarship. This is critical for tenure! Schedule at least ${(scholPercent / 100 * facultyData.weeklyHours).toFixed(1)} hours weekly.</li>
+                `;
+            }
+
+            document.getElementById('alertsContainer').innerHTML = alertsHTML || '<p style="text-align: center; padding: 20px;">✅ All domains on track! Keep up the great work!</p>';
+            
+            const recContainer = document.getElementById('recommendationsContainer');
+            if (recommendationsHTML.includes('<strong>🔬 Scholarship Priority')) {
+                recContainer.innerHTML = `
+                    <div class="recommendations">
+                        ${recommendationsHTML}
+                        <br><br>
+                        <p style="font-weight: bold; color: var(--scholarship);">💡 Pro Tip: Treat scholarship time as sacrosanct—block it on your calendar first thing Monday morning!</p>
+                    </div>
+                `;
+            } else {
+                recContainer.innerHTML = `
+                    <div class="recommendations">
+                        ${recommendationsHTML}
+                    </div>
+                `;
+            }
+        }
+
+        // Print Summary
+        function printSummary() {
+            const printContent = document.getElementById('summarySection').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <div style="padding: 40px; background: white;">
+                    <h1 style="text-align: center; color: #2c5f8d;">Faculty Effort Summary - ScholarMap by Trackademia</h1>
+                    <p style="text-align: center;"><strong>${facultyData.name}</strong></p>
+                    ${printContent}
+                </div>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            init(); // Reinitialize after print
+        }
+
+        // Reset Data
+        function resetData() {
+            if (confirm('Are you sure you want to reset all your data? This cannot be undone.')) {
+                localStorage.removeItem('scholarmap_data');
+                location.reload();
+            }
+        }
+
+        // Period Selector Change
+        document.getElementById('periodSelector').addEventListener('change', function() {
+            facultyData.planningPeriod = this.value;
+            localStorage.setItem('scholarmap_data', JSON.stringify(facultyData));
+            generateDomainCards();
+            updateRecommendations();
+        });
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
